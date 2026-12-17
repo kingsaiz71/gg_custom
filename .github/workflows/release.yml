@@ -25,10 +25,12 @@ jobs:
           test -s fonctions-originales.php
           test -s github-updater.php
           test -s quick-edit-retombee.php
+          test -s home-random-recipe.php
           php -l gdd-fonctions-personnalisees.php
           php -l fonctions-originales.php
           php -l github-updater.php
           php -l quick-edit-retombee.php
+          php -l home-random-recipe.php
 
       - name: Construire le ZIP WordPress depuis les sources
         id: package
@@ -50,6 +52,7 @@ jobs:
           cp fonctions-originales.php dist/gdd-fonctions-personnalisees/includes/
           cp github-updater.php dist/gdd-fonctions-personnalisees/includes/
           cp quick-edit-retombee.php dist/gdd-fonctions-personnalisees/includes/
+          cp home-random-recipe.php dist/gdd-fonctions-personnalisees/includes/
           cp README.md dist/gdd-fonctions-personnalisees/
           archive="gdd-fonctions-personnalisees-v$version.zip"
           (cd dist && zip -q -r "../$archive" gdd-fonctions-personnalisees)
@@ -58,7 +61,7 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - name: Publier GitHub Release
-        if: github.ref_type == 'tag'
+        if: github.ref_type == 'tag' || github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
           ARCHIVE: ${{ steps.package.outputs.archive }}
@@ -66,9 +69,9 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$ARCHIVE" --clobber
+            echo "La release $TAG existe deja : aucun remplacement automatique."
           else
-            gh release create "$TAG" "$ARCHIVE" --title "GG Custom $TAG" --notes "Plugin WordPress — version $TAG"
+            gh release create "$TAG" "$ARCHIVE" --target "$GITHUB_SHA" --title "GG Custom $TAG" --notes "Plugin WordPress — version $TAG"
           fi
 
       - name: Conserver le ZIP comme artefact du workflow

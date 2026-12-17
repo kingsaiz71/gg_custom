@@ -21,3 +21,13 @@ Extension autonome construite à partir de l'intégralité du code PHP transmis 
 - Le CSS hors `functions.php` (CSS personnalisé Divi, feuille de style du thème, etc.) n'est pas inclus.
 - La source conserve la logique et les requêtes existantes, sans refonte des performances.
 - Aucun test sur le WordPress de production n'a été effectué : tester après installation.
+
+## Recette aléatoire sur la page d'accueil (v1.0.8)
+
+Shortcode : `[gdd_home_random_recipe category="3" pool="20"]`.
+
+La fonction récupère les **20 recettes publiées les plus récentes** de la catégorie indiquée, en choisit une côté PHP et rend directement une fiche HTML compatible avec les classes du module Blog Divi (image, titre et lien). Aucun JavaScript n'est nécessaire ; une seule fiche est envoyée au navigateur.
+
+Dans Divi 5, remplacer **uniquement le module Blog de la recette mise en avant dans le bandeau d'accueil** par un module Texte contenant ce shortcode (ou un module acceptant les shortcodes). Retirer le module Code de rotation JavaScript ajouté précédemment. Les autres blocs de recettes et d'actualités restent inchangés.
+
+Le tirage est effectué à chaque **génération PHP** de la page. Si le HTML est servi par un cache de page, la même recette est conservée pendant la durée du cache ; c'est normal et compatible avec la performance. Ne pas désactiver tout le cache pour forcer un changement à chaque F5.
